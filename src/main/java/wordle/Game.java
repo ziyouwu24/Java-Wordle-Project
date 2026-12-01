@@ -94,8 +94,6 @@ public class Game {
                     targetWord = selectTargetWord();
                 }
 
-                System.out.println(targetWord);
-
                 List<String> validWords = txtToList(guessList);
 
                 Board board = boardFactory.createBoard(

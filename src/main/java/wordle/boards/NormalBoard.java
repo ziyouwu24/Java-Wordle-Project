@@ -9,6 +9,10 @@ public class NormalBoard extends Board {
 
     @Override
     protected boolean isValid(String guess) {
+        if(!inWordList(guess)) {
+            return false;
+        }
+
         if(!lettersPerWordMatch(guess)) {
             return false;
         }

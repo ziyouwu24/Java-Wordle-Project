@@ -15,6 +15,7 @@ public abstract class Board {
 
     private static final String INVALID_GUESS_MESSAGE = "Your guess is invalid. Please try again.";
     private static final String MAX_GUESS_MESSAGE = "Too many guesses.";
+    private static final String GAME_ENDED_MESSAGE = "Game over.";
 
     private static final String ANSI_RESET = "\u001B[0m";
 
@@ -53,9 +54,19 @@ public abstract class Board {
         if(isValid(cleanedGuess)) {
             EventBus.getInstance().newEvent(GameEvent.VALID_GUESS, colorGuess(cleanedGuess));
             guesses.add(cleanedGuess); 
+
+            if(guesses.size() >= totalGuesses || cleanedGuess.equals(targetWord)) {
+                String gameEndedMessage = GAME_ENDED_MESSAGE + " the word was " + targetWord;
+
+                EventBus.getInstance().newEvent(GameEvent.GAME_ENDED, gameEndedMessage);
+            }
         }else{
             EventBus.getInstance().newEvent(GameEvent.INVALID_GUESS, INVALID_GUESS_MESSAGE);
         }
+    }
+
+    protected boolean inWordList(String guess) {
+        return validWords.contains(guess);
     }
 
     protected boolean lettersPerWordMatch(String guess) {
