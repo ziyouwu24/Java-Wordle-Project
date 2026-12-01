@@ -2,6 +2,7 @@ package wordle.observers;
 
 public class TestObserver implements Observer{
     private boolean guessesMaxed = false;
+    private boolean gameEnded = false;
     private int invalidGuesses = 0;
     private int validGuesses = 0;
 
@@ -16,11 +17,18 @@ public class TestObserver implements Observer{
             case VALID_GUESS:
                 validGuesses++;
                 break;
+            case GAME_ENDED:
+                gameEnded = true;
+                break;
             default:
                 break;
         }
 
         System.out.println(eventMessage);
+    }
+
+    public boolean gameEnded() {
+        return gameEnded;
     }
 
     public boolean guessesMaxed() {

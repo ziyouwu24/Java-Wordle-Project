@@ -37,6 +37,16 @@ class GameTest {
                 .build();
     }
 
+    @Test 
+    void correctGuess() {
+        Game game = Game.getBuilder(boardFactory)
+            .setCustomWord("apple")
+            .build();
+        
+        game.submitGuess("apple");
+        assertTrue(testObserver.gameEnded());
+    }
+
     @Test
     void shouldNotifyWhenMaximumGuessesAreReached() {
         Game game = createGame(5, 1);

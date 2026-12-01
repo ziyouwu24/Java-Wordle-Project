@@ -9,6 +9,8 @@ import wordle.observers.EventBus;
 import wordle.observers.GameEvent;
 
 public abstract class Board {
+    public static final int ALPHABET_RANGE = 26;
+
     public static final int DEFAULT_TOTAL_GUESSES = 6;
     public static final int DEFAULT_LETTERS_PER_WORD = 5;
     public static final Gamemode DEFAULT_GAMEMODE = Gamemode.NORMAL;
@@ -32,7 +34,7 @@ public abstract class Board {
     private final List<String> guesses = new ArrayList<>();
 
     public Board(String targetWord, List<String> validWords, int totalGuesses, int lettersPerWord) {
-        this.targetWord = targetWord;
+        this.targetWord = targetWord.toUpperCase();
         this.validWords = validWords;
         this.totalGuesses = totalGuesses;
         this.lettersPerWord = lettersPerWord;
@@ -65,6 +67,10 @@ public abstract class Board {
         }
     }
 
+    protected final List<String> getGuesses() {
+        return guesses;
+    }
+
     protected boolean inWordList(String guess) {
         return validWords.contains(guess);
     }
@@ -79,16 +85,15 @@ public abstract class Board {
 
     protected abstract boolean isValid(String guess);
 
-    private String colorGuess(String guess) {
-        int alphabetRange = 26;
-
+    protected final CharacterState[] evaluateGuess(String guess) {
         int len = guess.length();
         CharacterState[] results = new CharacterState[len];
-        int[] remaining = new int[alphabetRange];
+        int[] remaining = new int[ALPHABET_RANGE];
 
         for (int i = 0; i < len; i++) {
             char guessChar = guess.charAt(i);
             char targetChar = targetWord.charAt(i);
+
             if (guessChar == targetChar) {
                 results[i] = CharacterState.CORRECT_SPOT;
             } else {
@@ -96,13 +101,9 @@ public abstract class Board {
             }
         }
 
-        StringBuilder sb = new StringBuilder();
-
         for (int i = 0; i < len; i++) {
-            char guessChar = guess.charAt(i);
-
             if (results[i] == null) {
-                int remainingIndex = guessChar - 'A';
+                int remainingIndex = guess.charAt(i) - 'A';
                 if (remaining[remainingIndex] > 0) {
                     results[i] = CharacterState.WRONG_SPOT;
                     remaining[remainingIndex]--;
@@ -110,9 +111,18 @@ public abstract class Board {
                     results[i] = CharacterState.DOESNT_EXIST;
                 }
             }
+        }
 
+        return results;
+    }
+
+    private String colorGuess(String guess) {
+        CharacterState[] results = evaluateGuess(guess);
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < guess.length(); i++) {
             sb.append(COLOR_MAP.get(results[i]))
-            .append(guessChar)
+            .append(guess.charAt(i))
             .append(ANSI_RESET);
         }
 

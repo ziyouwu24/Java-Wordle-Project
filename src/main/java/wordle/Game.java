@@ -45,7 +45,7 @@ public class Game {
         }
 
         public Builder setLettersPerWord(int lettersPerWord) {
-            if(lettersPerWord < 0) {
+            if(lettersPerWord <= 0) {
                 throw new RuntimeException("Invalid letters per word");
             }
 
@@ -54,7 +54,7 @@ public class Game {
         }
 
         public Builder setTotalGuesses(int totalGuesses) {
-            if(lettersPerWord < 0) {
+            if(totalGuesses <= 0) {
                 throw new RuntimeException("Invalid total guesses");
             }
 
