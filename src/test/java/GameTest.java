@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import wordle.Game;
@@ -80,5 +81,19 @@ class GameTest {
         game.submitGuess("5%02a");
 
         assertEquals(1, testObserver.invalidGuesses());
+    }
+
+    @Disabled 
+    @Test 
+    void visualCharacterStateTest() {
+        Game game = Game.getBuilder(boardFactory)
+            .setCustomWord("POOPY")
+            .build();
+        
+        game.submitGuess("asdfg");
+        game.submitGuess("oooss");
+        game.submitGuess("sooos");
+        game.submitGuess("xoxox");
+        game.submitGuess("poopy");
     }
 }

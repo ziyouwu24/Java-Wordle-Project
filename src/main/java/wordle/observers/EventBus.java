@@ -21,9 +21,9 @@ public class EventBus {
         observers.remove(observer);
     }
 
-    public void newEvent(GameEvent gameEvent) {
+    public void newEvent(GameEvent gameEvent, String eventMessage) {
         for(Observer observer: observers) {
-            observer.notifyEvent(gameEvent);
+            observer.notifyEvent(gameEvent, eventMessage);
         }
     }
 }

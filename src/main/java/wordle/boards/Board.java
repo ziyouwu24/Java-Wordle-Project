@@ -2,6 +2,7 @@ package wordle.boards;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import wordle.Gamemode;
 import wordle.observers.EventBus;
@@ -11,6 +12,17 @@ public abstract class Board {
     public static final int DEFAULT_TOTAL_GUESSES = 6;
     public static final int DEFAULT_LETTERS_PER_WORD = 5;
     public static final Gamemode DEFAULT_GAMEMODE = Gamemode.NORMAL;
+
+    private static final String INVALID_GUESS_MESSAGE = "Your guess is invalid. Please try again.";
+    private static final String MAX_GUESS_MESSAGE = "Too many guesses.";
+
+    private static final String ANSI_RESET = "\u001B[0m";
+
+    private static final Map<CharacterState, String> COLOR_MAP = Map.of(
+        CharacterState.CORRECT_SPOT, "\u001B[30;42m",  // black text on green
+        CharacterState.WRONG_SPOT,   "\u001B[30;43m",  // black text on yellow
+        CharacterState.DOESNT_EXIST, "\u001B[97;100m"  // white text on gray
+    );
 
     private final String targetWord;
     private final int totalGuesses;
@@ -27,22 +39,22 @@ public abstract class Board {
 
     public final void addGuess(String guess) {
         if(guess == null) {
-            EventBus.getInstance().newEvent(GameEvent.INVALID_GUESS);
+            EventBus.getInstance().newEvent(GameEvent.INVALID_GUESS, INVALID_GUESS_MESSAGE);
             return;
         }
 
         if(guesses.size() >= totalGuesses) {
-            EventBus.getInstance().newEvent(GameEvent.MAX_GUESSES);
+            EventBus.getInstance().newEvent(GameEvent.MAX_GUESSES, MAX_GUESS_MESSAGE);
             return;
         }
 
         String cleanedGuess = guess.toUpperCase();
 
         if(isValid(cleanedGuess)) {
-            EventBus.getInstance().newEvent(GameEvent.VALID_GUESS);
+            EventBus.getInstance().newEvent(GameEvent.VALID_GUESS, colorGuess(cleanedGuess));
             guesses.add(cleanedGuess); 
         }else{
-            EventBus.getInstance().newEvent(GameEvent.INVALID_GUESS);
+            EventBus.getInstance().newEvent(GameEvent.INVALID_GUESS, INVALID_GUESS_MESSAGE);
         }
     }
 
@@ -55,6 +67,44 @@ public abstract class Board {
     }
 
     protected abstract boolean isValid(String guess);
+
+    private String colorGuess(String guess) {
+        int alphabetRange = 26;
+
+        int len = guess.length();
+        CharacterState[] results = new CharacterState[len];
+        int[] remaining = new int[alphabetRange];
+
+        for (int i = 0; i < len; i++) {
+            char guessChar = guess.charAt(i);
+            char targetChar = targetWord.charAt(i);
+            if (guessChar == targetChar) {
+                results[i] = CharacterState.CORRECT_SPOT;
+            } else {
+                remaining[targetChar - 'A']++;
+            }
+        }
+
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < len; i++) {
+            char guessChar = guess.charAt(i);
+
+            if (results[i] == null) {
+                int remainingIndex = guessChar - 'A';
+                if (remaining[remainingIndex] > 0) {
+                    results[i] = CharacterState.WRONG_SPOT;
+                    remaining[remainingIndex]--;
+                } else {
+                    results[i] = CharacterState.DOESNT_EXIST;
+                }
+            }
+
+            sb.append(COLOR_MAP.get(results[i]))
+            .append(guessChar)
+            .append(ANSI_RESET);
+        }
+
+        return sb.toString();
+    }
 }
-
-
